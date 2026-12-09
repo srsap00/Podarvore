@@ -58,6 +58,8 @@ fun NovaDenunciaScreen(onVoltar: () -> Unit, onConcluida: (String) -> Unit) {
     var endereco by rememberSaveable { mutableStateOf("") }
     var latitude by rememberSaveable { mutableStateOf<Double?>(null) }
     var longitude by rememberSaveable { mutableStateOf<Double?>(null) }
+    var problemas by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var outroProblema by rememberSaveable { mutableStateOf("") }
     var area by rememberSaveable { mutableStateOf("") }
     var orgao by rememberSaveable { mutableStateOf("") }
     var erro by remember { mutableStateOf("") }
@@ -136,7 +138,7 @@ fun NovaDenunciaScreen(onVoltar: () -> Unit, onConcluida: (String) -> Unit) {
                         fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     CampoArvore(descricao, { descricao = it }, "Digite seu texto...", linhaUnica = false, minLinhas = 5)
                     Spacer(Modifier.height(14.dp))
-                    BotaoArvore("Próximo: tipo de área  →", modifier = Modifier.fillMaxWidth(), onClick = {
+                    BotaoArvore("Próximo: identificar problema  →", modifier = Modifier.fillMaxWidth(), onClick = {
                         erro = when {
                             uri == null -> "Selecione ou capture a fotografia da árvore."
                             endereco.isBlank() -> "Informe onde a árvore está localizada."
@@ -149,6 +151,25 @@ fun NovaDenunciaScreen(onVoltar: () -> Unit, onConcluida: (String) -> Unit) {
                     })
                 }
                 2 -> {
+                    Spacer(Modifier.height(12.dp))
+                    SelecaoProblemasArvore(
+                        selecionados = problemas,
+                        aoAlterar = { problemas = it },
+                        outroProblema = outroProblema,
+                        aoAlterarOutro = { outroProblema = it }
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    BotaoArvore("Próximo: tipo de área  →", modifier = Modifier.fillMaxWidth(), onClick = {
+                        erro = when {
+                            problemas.isEmpty() -> "Selecione pelo menos um problema observado."
+                            "Outro problema" in problemas && outroProblema.trim().isBlank() -> "Descreva o outro problema."
+                            outroProblema.length > 1000 -> "A descrição do outro problema deve ter até 1000 caracteres."
+                            else -> ""
+                        }
+                        if (erro.isEmpty()) pagina = 3
+                    })
+                }
+                3 -> {
                     Spacer(Modifier.height(58.dp))
                     Text("Onde está a árvore?", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = CorTextoArvore)
                     Spacer(Modifier.height(22.dp))
@@ -158,10 +179,10 @@ fun NovaDenunciaScreen(onVoltar: () -> Unit, onConcluida: (String) -> Unit) {
                     Spacer(Modifier.height(28.dp))
                     BotaoArvore("Próximo: órgão responsável  →", onClick = {
                         erro = if (area.isBlank()) "Selecione uma área para continuar." else ""
-                        if (erro.isEmpty()) pagina = 3
+                        if (erro.isEmpty()) pagina = 4
                     })
                 }
-                3 -> {
+                4 -> {
                     Spacer(Modifier.height(8.dp))
                     Text("Está quase lá!", color = VerdeArvore, fontWeight = FontWeight.Bold,
                         fontSize = 18.sp, fontStyle = FontStyle.Italic)
@@ -184,7 +205,7 @@ fun NovaDenunciaScreen(onVoltar: () -> Unit, onConcluida: (String) -> Unit) {
                             if (erro.isNotBlank()) return@BotaoArvore
                             val fotoFinal = uri ?: run { erro = "A fotografia não está disponível."; return@BotaoArvore }
                             enviando = true
-                            RepositorioDenuncias.enviar(context, fotoFinal, descricao, endereco, latitude, longitude, area, orgao) { id, falha ->
+                            RepositorioDenuncias.enviar(context, fotoFinal, descricao, endereco, latitude, longitude, area, orgao, problemas, outroProblema) { id, falha ->
                                 enviando = false
                                 if (id != null) denunciaSalva = id
                                 else erro = falha ?: "Não foi possível enviar a denúncia."

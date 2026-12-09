@@ -31,7 +31,9 @@ data class Denuncia(
     val criadaEm: Date? = null,
     val atualizadaEm: Date? = null,
     val resolucao: String = "",
-    val andamento: String = ""
+    val andamento: String = "",
+    val problemasIdentificados: List<String> = emptyList(),
+    val outroProblema: String = ""
 )
 
 fun Date?.emPortugues(): String = this?.let {
@@ -53,7 +55,9 @@ private fun DocumentSnapshot.paraDenuncia() = Denuncia(
     criadaEm = getTimestamp("criadaEm")?.toDate(),
     atualizadaEm = getTimestamp("atualizadaEm")?.toDate(),
     resolucao = getString("resolucao").orEmpty(),
-    andamento = getString("andamento").orEmpty()
+    andamento = getString("andamento").orEmpty(),
+    problemasIdentificados = get("problemasIdentificados") as? List<String> ?: emptyList(),
+    outroProblema = getString("outroProblema").orEmpty()
 )
 
 object RepositorioDenuncias {
@@ -112,13 +116,17 @@ object RepositorioDenuncias {
         longitude: Double?,
         area: String,
         orgao: String,
+        problemasIdentificados: List<String> = emptyList(),
+        outroProblema: String = "",
         concluido: (String?, String?) -> Unit
     ) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid == null) { concluido(null, "Entre na sua conta para denunciar"); return }
         if (descricao.trim().length !in 10..5000 || localizacao.trim().length !in 1..500 ||
             area !in listOf("Urbana", "Rural") ||
-            orgao !in listOf("Prefeitura", "Companhia elétrica", "Departamento de trânsito")) {
+            orgao !in listOf("Prefeitura", "Companhia elétrica", "Departamento de trânsito") ||
+            problemasIdentificados.isEmpty() ||
+            ("Outro problema" in problemasIdentificados && outroProblema.trim().isBlank())) {
             concluido(null, "Confira a descrição, localização, área e órgão responsável."); return
         }
         val app = context.applicationContext
@@ -140,6 +148,8 @@ object RepositorioDenuncias {
                         "area" to area,
                         "orgaoResponsavel" to orgao,
                         "temFoto" to true,
+                        "problemasIdentificados" to problemasIdentificados,
+                        "outroProblema" to outroProblema.trim(),
                         "status" to "Pendente",
                         "criadaEm" to FieldValue.serverTimestamp(),
                         "atualizadaEm" to FieldValue.serverTimestamp()

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Podarvore</string>
+    <string name="app_name">PodÁrvore</string>
     <!-- Substituir pelos valores reais de Meta for Developers antes de habilitar Facebook Login. -->
     <string name="facebook_app_id">0</string>
     <string name="facebook_client_token">CONFIGURAR_CLIENT_TOKEN</string>

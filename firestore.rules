@@ -22,11 +22,18 @@ service cloud.firestore {
 
     match /denuncias/{id} {
       allow create: if entrou()
-        && request.resource.data.keys().hasAll(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm'])
-        && request.resource.data.keys().hasOnly(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'latitude', 'longitude'])
+        && request.resource.data.keys().hasAll(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'problemasIdentificados', 'outroProblema'])
+        && request.resource.data.keys().hasOnly(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'latitude', 'longitude', 'problemasIdentificados', 'outroProblema'])
         && souEu(request.resource.data.usuarioId)
         && request.resource.data.status == 'Pendente'
         && request.resource.data.temFoto == true
+        && request.resource.data.problemasIdentificados is list
+        && request.resource.data.problemasIdentificados.size() > 0
+        && request.resource.data.problemasIdentificados.size() <= 8
+        && request.resource.data.problemasIdentificados.hasOnly(['Galhos secos ou mortos', 'Galhos quebrados ou rachados', 'Galhos próximos à rede elétrica', 'Galhos obstruindo calçadas', 'Galhos obstruindo ruas ou sinalizações', 'Galhos sobre construções', 'Copa desequilibrada ou com crescimento irregular', 'Outro problema'])
+        && request.resource.data.outroProblema is string
+        && request.resource.data.outroProblema.size() <= 1000
+        && (!request.resource.data.problemasIdentificados.hasAny(['Outro problema']) || request.resource.data.outroProblema.size() > 0)
         && request.resource.data.numero is string && request.resource.data.numero.size() <= 32
         && request.resource.data.descricao is string && request.resource.data.descricao.size() >= 10 && request.resource.data.descricao.size() <= 5000
         && request.resource.data.localizacao is string && request.resource.data.localizacao.size() > 0 && request.resource.data.localizacao.size() <= 500
@@ -40,6 +47,16 @@ service cloud.firestore {
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolucao', 'andamento', 'atualizadaEm']);
       // Remova também a foto no mesmo lote, caso exista.
       allow delete: if admin() && !existsAfter(foto(id));
+    }
+
+    match /notificacoes/{id} {
+      allow get, list: if entrou() && (resource.data.usuarioId == request.auth.uid || admin());
+      allow create: if admin();
+      allow update: if admin()
+        || (entrou() && resource.data.usuarioId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida'])
+          && request.resource.data.lida is bool);
+      allow delete: if admin();
     }
 
     match /fotos_denuncias/{id} {

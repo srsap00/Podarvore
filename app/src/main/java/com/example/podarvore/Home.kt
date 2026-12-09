@@ -11,8 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Forest
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,7 +38,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 fun TelaHome(
     onIrParaDenuncias: () -> Unit,
     onIrParaSobre: () -> Unit,
+    onIrParaChatbot: () -> Unit,
     onIrParaPerfil: () -> Unit,
+    onIrParaNotificacoes: () -> Unit,
     onNovaDenuncia: () -> Unit,
     onDetalhes: (String) -> Unit
 ) {
@@ -67,16 +69,16 @@ fun TelaHome(
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(315.dp)) {
             Image(painterResource(R.drawable.background_home), "Identidade visual PodÁrvore",
-                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Column(Modifier.fillMaxSize()) {
                 Row(
                     Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    IconButton(onClick = onIrParaPerfil) { Icon(Icons.Default.AccountCircle, "Informações do usuário", tint = Color.White, modifier = Modifier.size(30.dp)) }
+                    IconButton(onClick = onIrParaChatbot) { Icon(Icons.Default.Forum, "Assistente virtual", tint = Color.White, modifier = Modifier.size(30.dp)) }
                     Image(painterResource(R.drawable.logo_cinza), "PodÁrvore", modifier = Modifier.width(112.dp))
-                    Icon(Icons.Outlined.Notifications, contentDescription = "Notificações", tint = Color(0xFF303A17))
+                    IconButton(onClick = onIrParaNotificacoes) { Icon(Icons.Outlined.Notifications, contentDescription = "Notificações", tint = Color(0xFF303A17)) }
                 }
                 HorizontalDivider(color = Color(0xFF526628), thickness = 2.dp)
                 Spacer(Modifier.height(25.dp))
