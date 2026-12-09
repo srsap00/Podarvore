@@ -69,7 +69,7 @@ fun TelaHome(
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(315.dp)) {
             Image(painterResource(R.drawable.background_home), "Identidade visual PodÁrvore",
-                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Column(Modifier.fillMaxSize()) {
                 Row(
                     Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
