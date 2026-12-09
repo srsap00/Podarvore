@@ -1,6 +1,8 @@
 package com.example.podarvore.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
@@ -8,6 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.podarvore.DetalhesDenunciaScreen
 import com.example.podarvore.InformacoesUsuarioScreen
+import com.example.podarvore.ChatbotScreen
+import com.example.podarvore.NotificacoesScreen
+import com.example.podarvore.AdministracaoScreen
 import com.example.podarvore.NovaDenunciaScreen
 import com.example.podarvore.SobreNosScreen
 import com.example.podarvore.TelaDeCadastro
@@ -35,7 +40,7 @@ fun AppNavigation() {
     }
     fun voltar() { if (!nav.popBackStack()) paraHome() }
 
-    NavHost(navController = nav, startDestination = if (logado) HomeRoute else LoginRoute) {
+    NavHost(navController = nav, modifier = Modifier.safeDrawingPadding(), startDestination = if (logado) HomeRoute else LoginRoute) {
         composable(LoginRoute) {
             TelaDeLogin(onIrParaCadastro = { nav.navigate(CadastroRoute) }, onLoginSucesso = { paraHome() })
         }
@@ -46,7 +51,8 @@ fun AppNavigation() {
             TelaHome(
                 onIrParaDenuncias = { nav.navigate(HistoricosDenunciasRoute) },
                 onIrParaSobre = { nav.navigate(SobreRoute) },
-                onIrParaPerfil = { nav.navigate(UsuarioRoute) },
+                onIrParaChatbot = { nav.navigate(ChatbotRoute) },
+                onIrParaNotificacoes = { nav.navigate(NotificacoesRoute) },
                 onNovaDenuncia = { nav.navigate(NovaDenunciaRoute) },
                 onDetalhes = { nav.navigate(DetalhesDenunciaRoute(it)) }
             )
