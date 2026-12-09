@@ -39,6 +39,7 @@ fun TelaHome(
     onIrParaDenuncias: () -> Unit,
     onIrParaSobre: () -> Unit,
     onIrParaChatbot: () -> Unit,
+    onIrParaPerfil: () -> Unit,
     onIrParaNotificacoes: () -> Unit,
     onNovaDenuncia: () -> Unit,
     onDetalhes: (String) -> Unit
@@ -86,12 +87,12 @@ fun TelaHome(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
-                    items(listOf("Sobre", "Minhas denúncias", "Assistente virtual")) { item ->
+                    items(listOf("Sobre", "Minhas denúncias", "Informações do usuário")) { item ->
                         Button(
                             onClick = when (item) {
                                 "Sobre" -> onIrParaSobre
                                 "Minhas denúncias" -> onIrParaDenuncias
-                                else -> onIrParaChatbot
+                                else -> onIrParaPerfil
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = VerdeBotaoArvore, contentColor = Color.Black),
                             contentPadding = PaddingValues(horizontal = 13.dp)
