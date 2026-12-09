@@ -56,6 +56,7 @@ fun AdministracaoScreen(onVoltar: () -> Unit) {
                         orgaoResponsavel = d.getString("orgaoResponsavel").orEmpty(),
                         status = d.getString("status").orEmpty(),
                         criadaEm = d.getTimestamp("criadaEm")?.toDate(),
+                        andamento = d.getString("andamento").orEmpty(),
                         problemasIdentificados = d.get("problemasIdentificados") as? List<String> ?: emptyList(),
                         outroProblema = d.getString("outroProblema").orEmpty()
                     )
