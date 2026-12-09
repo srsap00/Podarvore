@@ -81,7 +81,15 @@ fun NotificacoesScreen(onVoltar: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(avisos!!, key = { it.id }) { aviso ->
-                    Card(colors = CardDefaults.cardColors(containerColor = if (aviso.lida) Color.White else Color(0xFFEAF1D9))) {
+                    Card(
+                        onClick = {
+                            if (!aviso.lida && uid != null) {
+                                FirebaseFirestore.getInstance().collection("notificacoes").document(aviso.id)
+                                    .update("lida", true)
+                            }
+                        },
+                        colors = CardDefaults.cardColors(containerColor = if (aviso.lida) Color.White else Color(0xFFEAF1D9))
+                    ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text(aviso.titulo, color = CorTextoArvore, fontWeight = FontWeight.Bold)
                             Text(aviso.mensagem, color = CorTextoArvore, modifier = Modifier.padding(top = 5.dp))
