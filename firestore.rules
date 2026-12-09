@@ -22,8 +22,8 @@ service cloud.firestore {
 
     match /denuncias/{id} {
       allow create: if entrou()
-        && request.resource.data.keys().hasAll(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm'])
-        && request.resource.data.keys().hasOnly(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'latitude', 'longitude'])
+        && request.resource.data.keys().hasAll(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'problemasIdentificados', 'outroProblema'])
+        && request.resource.data.keys().hasOnly(['usuarioId', 'numero', 'descricao', 'localizacao', 'area', 'orgaoResponsavel', 'temFoto', 'status', 'criadaEm', 'atualizadaEm', 'latitude', 'longitude', 'problemasIdentificados', 'outroProblema'])
         && souEu(request.resource.data.usuarioId)
         && request.resource.data.status == 'Pendente'
         && request.resource.data.temFoto == true
@@ -40,6 +40,16 @@ service cloud.firestore {
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolucao', 'andamento', 'atualizadaEm']);
       // Remova também a foto no mesmo lote, caso exista.
       allow delete: if admin() && !existsAfter(foto(id));
+    }
+
+    match /notificacoes/{id} {
+      allow get, list: if entrou() && (resource.data.usuarioId == request.auth.uid || admin());
+      allow create: if admin();
+      allow update: if admin()
+        || (entrou() && resource.data.usuarioId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida'])
+          && request.resource.data.lida is bool);
+      allow delete: if admin();
     }
 
     match /fotos_denuncias/{id} {
