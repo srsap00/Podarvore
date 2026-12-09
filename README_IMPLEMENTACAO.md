@@ -103,3 +103,50 @@ O app usa listeners em tempo real do Firestore. Para evitar necessidade de índi
 3. Confirme que outra conta não consegue ler `fotos_denuncias/{id}` nem a denúncia, mesmo conhecendo o ID.
 4. Verifique foto da Home e detalhes após fechar e reabrir o app. Teste também uma denúncia antiga sem `temFoto`.
 5. No plano Spark, confira a aba Uso no Firestore durante os testes.
+
+
+---
+
+## Atualização de funcionalidades — dezembro de 2026
+
+Esta branch acrescenta uma camada de funcionalidades ao projeto anterior, preservando o pacote e as telas existentes.
+
+### Novas telas e fluxos
+
+- **Identificação de problemas na árvore:** etapa adicionada ao fluxo de nova denúncia. Permite múltipla seleção entre galhos secos/mortos, quebrados/rachados, próximos à rede elétrica, obstrução de calçadas, ruas/sinalizações, galhos sobre construções, copa irregular e outro problema. A opção "Outro problema" exige descrição. Os dados são persistidos nos campos `problemasIdentificados` e `outroProblema`.
+- **Orientação educativa:** explica sinais que podem justificar avaliação e deixa claro que altura, copa densa, queda sazonal de folhas e raízes aparentes não determinam, isoladamente, necessidade de poda. Há alerta para manter distância da rede elétrica.
+- **Detalhes da denúncia:** passa a exibir os problemas informados pelo cidadão.
+- **Chatbot:** assistente local baseado em perguntas frequentes sobre uso do app, denúncias, status, fotografias, poda e rede elétrica. Não usa IA generativa nem envia mensagens para serviço externo; perguntas não reconhecidas recebem orientação para buscar os canais oficiais.
+- **Notificações:** tela ligada ao ícone da Home, observa a coleção `notificacoes` e permite marcar avisos como lidos. O painel administrativo cria uma notificação quando atualiza o status de uma denúncia.
+- **Painel administrativo:** acessível a perfis com `usuarios/{uid}.role = "admin"`. Lista denúncias, permite alterar status e registrar andamento. O papel não pode ser atribuído pelo próprio usuário no app.
+- **Home:** o atalho superior esquerdo abre o chatbot; o sino abre notificações. O acesso a Informações do usuário permanece nos atalhos horizontais.
+- **Safe area:** o NavHost usa `safeDrawingPadding()` para respeitar as áreas do sistema. A imagem de capa usa `ContentScale.Crop`, preservando a proporção sem deformar.
+- **Histórico:** mantém espaçamento vertical de 15 dp entre cartões e o estado vazio existente.
+
+### Arquivos novos
+
+- `app/src/main/java/com/example/podarvore/ProblemasArvore.kt`
+- `app/src/main/java/com/example/podarvore/Chatbot.kt`
+- `app/src/main/java/com/example/podarvore/Notificacoes.kt`
+- `app/src/main/java/com/example/podarvore/Administracao.kt`
+
+### Arquivos modificados
+
+- `Home.kt`, `NovaDenuncia.kt`, `Status_denuncia.kt`, `InformacoesUsuario.kt`
+- `data/Denuncia.kt`
+- `navigation/AppNavigation.kt`, `navigation/Rotas.kt`
+- `firestore.rules`
+- `app/src/main/res/values/strings.xml`
+
+### Configurações ainda necessárias
+
+1. Publique as novas regras de `firestore.rules` no projeto Firebase vinculado ao app. As regras passam a exigir os campos `problemasIdentificados` e `outroProblema` ao criar novas denúncias.
+2. Crie o primeiro administrador manualmente por procedimento confiável no Firebase Console ou Admin SDK, definindo `role: "admin"` em `usuarios/{uid}`. Não conceda esse papel pelo cliente Android.
+3. Para notificações, a coleção `notificacoes` deve ser escrita por administradores através do painel ou por backend confiável. O app não cria notificações de sistema automaticamente.
+4. O chatbot desta versão é uma base de respostas cadastradas. Integração com IA externa exigiria backend, controle de chaves e política de privacidade.
+5. Os modelos de e-mail do Firebase Authentication precisam ser personalizados no Firebase Console, em Authentication > Templates. Essa configuração é externa ao código Android.
+6. Google Login depende de provedor ativado, SHA-1/SHA-256 cadastradas e `google-services.json` atualizado. Facebook Login depende de App ID, Client Token, hash de chave e URI OAuth configurados no Meta/Firebase.
+
+### Validação
+
+As alterações foram gravadas nesta branch, mas **não foi possível executar Gradle, emulador ou testes integrados do Firebase neste ambiente**. Antes de considerar a versão pronta para entrega, abra a branch no Android Studio, sincronize o Gradle, compile e execute os fluxos de cadastro/login, denúncia, notificações e painel administrativo. Não substitua as regras do projeto publicado sem revisar e testar as permissões no Firebase Emulator Suite ou em projeto de homologação.
