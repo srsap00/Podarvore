@@ -125,20 +125,31 @@ fun AdministracaoScreen(onVoltar: () -> Unit) {
                                 erro = "Permissão administrativa não confirmada."
                                 salvando = false
                             } else {
-                                FirebaseFirestore.getInstance().collection("denuncias").document(d.id)
-                                    .update(
-                                        mapOf(
-                                            "status" to novoStatus,
-                                            "andamento" to andamento.trim(),
-                                            "atualizadaEm" to FieldValue.serverTimestamp()
-                                        )
-                                    ).addOnSuccessListener {
+                                val banco = FirebaseFirestore.getInstance()
+                                val referenciaDenuncia = banco.collection("denuncias").document(d.id)
+                                val referenciaAviso = banco.collection("notificacoes").document()
+                                banco.batch()
+                                    .update(referenciaDenuncia, mapOf(
+                                        "status" to novoStatus,
+                                        "andamento" to andamento.trim(),
+                                        "atualizadaEm" to FieldValue.serverTimestamp()
+                                    ))
+                                    .set(referenciaAviso, mapOf(
+                                        "usuarioId" to d.usuarioId,
+                                        "denunciaId" to d.id,
+                                        "titulo" to "Atualização da denúncia ${d.numero}",
+                                        "mensagem" to "O status da sua denúncia foi atualizado para: ${novoStatus}. ${andamento.trim()}",
+                                        "lida" to false,
+                                        "criadaEm" to FieldValue.serverTimestamp()
+                                    ))
+                                    .commit()
+                                    .addOnSuccessListener {
                                         salvando = false
                                         selecionada = null
                                         erro = ""
                                     }.addOnFailureListener {
                                         salvando = false
-                                        erro = "Não foi possível atualizar: ${it.localizedMessage}"
+                                        erro = "Não foi possível atualizar a denúncia: ${it.localizedMessage}"
                                     }
                             }
                         }.addOnFailureListener {
