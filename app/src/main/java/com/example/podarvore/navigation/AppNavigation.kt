@@ -13,6 +13,9 @@ import com.example.podarvore.InformacoesUsuarioScreen
 import com.example.podarvore.ChatbotScreen
 import com.example.podarvore.NotificacoesScreen
 import com.example.podarvore.AdministracaoScreen
+import com.example.podarvore.ChatbotScreen
+import com.example.podarvore.NotificacoesScreen
+import com.example.podarvore.AdministracaoScreen
 import com.example.podarvore.NovaDenunciaScreen
 import com.example.podarvore.SobreNosScreen
 import com.example.podarvore.TelaDeCadastro
@@ -63,8 +66,11 @@ fun AppNavigation() {
         }
         composable(SobreRoute) { SobreNosScreen(onBack = { voltar() }) }
         composable(UsuarioRoute) {
-            InformacoesUsuarioScreen(onVoltar = { voltar() }, onLogout = { paraLogin() })
+            InformacoesUsuarioScreen(onVoltar = { voltar() }, onLogout = { paraLogin() }, onAdministracao = { nav.navigate(AdminRoute) })
         }
+        composable(ChatbotRoute) { ChatbotScreen(onVoltar = { voltar() }) }
+        composable(NotificacoesRoute) { NotificacoesScreen(onVoltar = { voltar() }) }
+        composable(AdminRoute) { AdministracaoScreen(onVoltar = { voltar() }) }
         composable(NovaDenunciaRoute) {
             NovaDenunciaScreen(
                 onVoltar = { voltar() },
