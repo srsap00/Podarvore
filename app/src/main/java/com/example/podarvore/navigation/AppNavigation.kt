@@ -52,6 +52,7 @@ fun AppNavigation() {
                 onIrParaDenuncias = { nav.navigate(HistoricosDenunciasRoute) },
                 onIrParaSobre = { nav.navigate(SobreRoute) },
                 onIrParaChatbot = { nav.navigate(ChatbotRoute) },
+                onIrParaPerfil = { nav.navigate(UsuarioRoute) },
                 onIrParaNotificacoes = { nav.navigate(NotificacoesRoute) },
                 onNovaDenuncia = { nav.navigate(NovaDenunciaRoute) },
                 onDetalhes = { nav.navigate(DetalhesDenunciaRoute(it)) }
