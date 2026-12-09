@@ -31,7 +31,7 @@ import com.google.firebase.firestore.SetOptions
 import java.util.Date
 
 @Composable
-fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit) {
+fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit, onAdministracao: () -> Unit) {
     val auth = remember { FirebaseAuth.getInstance() }
     val usuario = auth.currentUser
     val uid = usuario?.uid
@@ -42,7 +42,7 @@ fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit) {
     var carregando by remember { mutableStateOf(true) }
     var salvando by remember { mutableStateOf(false) }
     var erro by remember { mutableStateOf("") }
-    var editar by remember { mutableStateOf(false) }
+    var editar by remember { mutableStateOf(false) }\n    var ehAdmin by remember { mutableStateOf(false) }
     var nomeEditado by remember { mutableStateOf("") }
     var localEditada by remember { mutableStateOf("") }
 
@@ -57,7 +57,7 @@ fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit) {
                         erro = ""
                         nome = doc?.getString("nome").orEmpty().ifBlank { auth.currentUser?.displayName.orEmpty() }
                         email = doc?.getString("email").orEmpty().ifBlank { auth.currentUser?.email.orEmpty() }
-                        localizacao = doc?.getString("localizacao").orEmpty()
+                        localizacao = doc?.getString("localizacao").orEmpty()\n                        ehAdmin = doc?.getString("role") == "admin"
                         criadoEm = doc?.getTimestamp("criadoEm")?.toDate() ?: auth.currentUser?.metadata?.creationTimestamp?.let { Date(it) }
                     }
                 }
