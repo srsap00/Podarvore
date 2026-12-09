@@ -42,7 +42,8 @@ fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit, onAdmin
     var carregando by remember { mutableStateOf(true) }
     var salvando by remember { mutableStateOf(false) }
     var erro by remember { mutableStateOf("") }
-    var editar by remember { mutableStateOf(false) }\n    var ehAdmin by remember { mutableStateOf(false) }
+    var editar by remember { mutableStateOf(false) }
+    var ehAdmin by remember { mutableStateOf(false) }
     var nomeEditado by remember { mutableStateOf("") }
     var localEditada by remember { mutableStateOf("") }
 
@@ -57,7 +58,8 @@ fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit, onAdmin
                         erro = ""
                         nome = doc?.getString("nome").orEmpty().ifBlank { auth.currentUser?.displayName.orEmpty() }
                         email = doc?.getString("email").orEmpty().ifBlank { auth.currentUser?.email.orEmpty() }
-                        localizacao = doc?.getString("localizacao").orEmpty()\n                        ehAdmin = doc?.getString("role") == "admin"
+                        localizacao = doc?.getString("localizacao").orEmpty()
+                        ehAdmin = doc?.getString("role") == "admin"
                         criadoEm = doc?.getTimestamp("criadoEm")?.toDate() ?: auth.currentUser?.metadata?.creationTimestamp?.let { Date(it) }
                     }
                 }
@@ -80,6 +82,10 @@ fun InformacoesUsuarioScreen(onVoltar: () -> Unit, onLogout: () -> Unit, onAdmin
         CartaoPerfil("E-mail", email.ifBlank { "Não informado" })
         if (criadoEm != null) CartaoPerfil("Conta criada em", criadoEm.emPortugues())
         Spacer(Modifier.height(13.dp))
+        if (ehAdmin) {
+            BotaoArvore("Painel administrativo", onClick = onAdministracao, modifier = Modifier.fillMaxWidth(.78f))
+            Spacer(Modifier.height(9.dp))
+        }
         BotaoArvore("Editar informações", enabled = !carregando && !salvando, onClick = {
             nomeEditado = nome; localEditada = localizacao; editar = true
         }, modifier = Modifier.fillMaxWidth(.78f))
