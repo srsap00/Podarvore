@@ -91,6 +91,8 @@ fun DetalhesDenunciaScreen(denunciaId: String, onBack: () -> Unit) {
                 CartaoArvore(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     CampoDetalhe("Data da denúncia", d.criadaEm.emPortugues())
                     CampoDetalhe("Descrição do usuário", d.descricao)
+                    CampoDetalhe("Problemas identificados", d.problemasIdentificados.joinToString(", ").ifBlank { "Não informado" })
+                    if (d.outroProblema.isNotBlank()) CampoDetalhe("Outro problema", d.outroProblema)
                     CampoDetalhe("Área", d.area)
                     CampoDetalhe("Órgão responsável", d.orgaoResponsavel)
                 }
