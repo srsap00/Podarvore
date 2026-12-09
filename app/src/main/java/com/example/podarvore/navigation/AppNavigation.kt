@@ -13,9 +13,6 @@ import com.example.podarvore.InformacoesUsuarioScreen
 import com.example.podarvore.ChatbotScreen
 import com.example.podarvore.NotificacoesScreen
 import com.example.podarvore.AdministracaoScreen
-import com.example.podarvore.ChatbotScreen
-import com.example.podarvore.NotificacoesScreen
-import com.example.podarvore.AdministracaoScreen
 import com.example.podarvore.NovaDenunciaScreen
 import com.example.podarvore.SobreNosScreen
 import com.example.podarvore.TelaDeCadastro
